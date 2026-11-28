@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover-autumn.jpg", "query": "?shot=autumn&seed=20261128" },
+  { "name": "2-summer-flood.jpg", "query": "?shot=summer&seed=20261128" },
+  { "name": "3-winter-frost.jpg", "query": "?shot=winter&seed=20261128" },
+  { "name": "4-spring-bloom.jpg", "query": "?shot=spring&seed=20261128" }
+]

@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules/
+out/
+
+# The make.fun kit and its bundle: not part of the entry
+_kit/
+*.tar.gz
+
+# Working screenshots and previews taken while checking the game
+artifacts/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# The kit bundle itself
+make-minecraft-01-kit.tar.gz

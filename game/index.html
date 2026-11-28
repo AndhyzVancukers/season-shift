@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Season Shift — a voxel island that will not hold still</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Season Shift, a first person voxel island where the seasons turn every minute"></canvas>
+
+<div id="hud" hidden>
+  <div id="season-card" class="panel">
+    <div id="season-badge"><span id="season-initial">S</span></div>
+    <div class="season-copy">
+      <div id="season-name">Spring</div>
+      <div id="season-note">Seed blocks bloom</div>
+      <div id="season-track"><i id="season-fill"></i></div>
+    </div>
+    <div id="season-clock">1:00</div>
+  </div>
+
+  <div id="score-card" class="panel">
+    <div class="label">Score</div>
+    <div id="score">0</div>
+    <div id="cycle">Cycle 1</div>
+  </div>
+
+  <div id="health-card" class="panel">
+    <div class="label">Health</div>
+    <div id="health-track"><i id="health-fill"></i></div>
+    <div id="breath-row" hidden>
+      <span>Air</span>
+      <div id="breath-track"><i id="breath-fill"></i></div>
+    </div>
+  </div>
+
+  <div id="crosshair"></div>
+  <div id="message"></div>
+  <div id="hotbar"></div>
+  <div id="hint">Click to look &middot; WASD walk &middot; Space jump &middot; LMB mine &middot; RMB place &middot; 1&ndash;4 pick a block</div>
+</div>
+
+<div id="pause-hint" hidden>
+  <p>Paused</p>
+  <span>Click the island to keep playing</span>
+</div>
+
+<div id="title-screen" class="screen">
+  <div class="title-inner">
+    <p class="eyebrow">a voxel island that will not hold still</p>
+    <h1>Season<span>Shift</span></h1>
+    <p class="lede">
+      One island. Four seasons. Sixty seconds each. Mine it, build on it, and read the sky before it
+      turns on you: spring wakes the seed blocks, summer drowns the low ground, autumn rains collectable
+      leaves, and winter freezes the sea into a road.
+    </p>
+    <div class="keys">
+      <div><b>WASD</b><span>walk</span></div>
+      <div><b>Space</b><span>jump</span></div>
+      <div><b>Mouse</b><span>look around</span></div>
+      <div><b>LMB</b><span>mine</span></div>
+      <div><b>RMB</b><span>place</span></div>
+      <div><b>1&ndash;4</b><span>choose block</span></div>
+    </div>
+    <button id="start-button">Enter the island</button>
+    <p class="best-line">Best score <b id="best-score">0</b></p>
+  </div>
+</div>
+
+<div id="dead-screen" class="screen" hidden>
+  <div class="dead-inner">
+    <p class="eyebrow">the island moves on</p>
+    <h2 id="dead-title">The season took you</h2>
+    <p id="dead-stats"></p>
+    <button id="restart-button">Grow again</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
