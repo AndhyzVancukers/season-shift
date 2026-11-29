@@ -3,25 +3,13 @@
 // and the block held in the corner of the screen.
 
 import * as THREE from '../vendor/three.module.min.js';
-import { HOTBAR, SEASONS, WORLD, blockColor } from './config.js';
+import { HOTBAR, SEASONS, WORLD, blockColor, hexRgb } from './config.js';
 import { buildChunkGeometry } from './mesh.js';
 
 THREE.ColorManagement.enabled = false;
 
 const CHUNK = WORLD.chunk;
 const CHUNKS = Math.ceil(WORLD.size / CHUNK);
-
-const rgbCache = new Map();
-
-function rgbOf(hex) {
-  let value = rgbCache.get(hex);
-  if (!value) {
-    const n = Number.parseInt(hex.slice(1), 16);
-    value = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-    rgbCache.set(hex, value);
-  }
-  return value;
-}
 
 export function createRenderer(canvas, world) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -112,7 +100,7 @@ export function createRenderer(canvas, world) {
 
   function paintHeld(id, season) {
     for (let face = 0; face < 6; face += 1) {
-      const [r, g, b] = rgbOf(blockColor(id, FACE_KINDS[face], season));
+      const [r, g, b] = hexRgb(blockColor(id, FACE_KINDS[face], season));
       for (let vertex = 0; vertex < 4; vertex += 1) {
         const index = face * 4 + vertex;
         heldColors.setXYZ(index, r * FACE_SHADES[face], g * FACE_SHADES[face], b * FACE_SHADES[face]);
@@ -146,10 +134,6 @@ export function createRenderer(canvas, world) {
     chunks.set(key, entry);
   }
 
-  function rebuildAll() {
-    for (let cz = 0; cz < CHUNKS; cz += 1) for (let cx = 0; cx < CHUNKS; cx += 1) rebuild(cx, cz);
-  }
-
   function applyDirty(keys) {
     for (const key of keys) {
       const [cx, cz] = key.split(',').map(Number);
@@ -176,12 +160,17 @@ export function createRenderer(canvas, world) {
     waterMaterial.color = new THREE.Color(season.water);
     paintSky(season.sky, season.fog);
     heldKey = '';
-    rebuildAll();
+    for (let cz = 0; cz < CHUNKS; cz += 1) for (let cx = 0; cx < CHUNKS; cx += 1) rebuild(cx, cz);
   }
 
+  let lastWidth = 0;
+  let lastHeight = 0;
   function resize() {
     const width = canvas.clientWidth || window.innerWidth;
     const height = canvas.clientHeight || window.innerHeight;
+    if (width === lastWidth && height === lastHeight) return;
+    lastWidth = width;
+    lastHeight = height;
     renderer.setSize(width, height, false);
     camera.aspect = width / Math.max(1, height);
     camera.updateProjectionMatrix();
@@ -250,9 +239,6 @@ export function createRenderer(canvas, world) {
     render,
     setSeason,
     applyDirty,
-    rebuildAll,
-    resize,
-    renderer,
     swing() {
       swingTime = 0.18;
     },

@@ -98,24 +98,23 @@ function mouseFallback() {
   }, 700);
 }
 
-function begin() {
+function enterPlay() {
   audio.unlock();
   deadShown = false;
-  game.start();
   renderer.setSeason(0);
   hud.showPlay();
   input.lock();
   mouseFallback();
 }
 
+function begin() {
+  game.start();
+  enterPlay();
+}
+
 function restart() {
-  audio.unlock();
-  deadShown = false;
   game.restart();
-  renderer.setSeason(0);
-  hud.showPlay();
-  input.lock();
-  mouseFallback();
+  enterPlay();
 }
 
 document.getElementById('start-button').addEventListener('click', begin);
@@ -172,8 +171,7 @@ window.__seasonShift = { game, renderer, hud, input, audio, begin, restart };
 if (shotName) {
   stageShot(shotName, game);
   renderer.setSeason(game.run.seasonIndex);
-  renderer.rebuildAll();
-  renderer.applyDirty(game.world.takeDirty());
+  game.world.takeDirty();
   hud.update(game);
   if (game.run.mode === MODE_TITLE) hud.showTitle(best);
   else if (game.run.mode === MODE_DEAD) hud.showDead(game, best);

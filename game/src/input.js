@@ -107,8 +107,5 @@ export function createInput(canvas, handlers = {}) {
     useFallback() {
       state.fallback = true;
     },
-    unlock() {
-      document.exitPointerLock?.();
-    },
   };
 }

@@ -68,19 +68,14 @@ export function makeRandom(seed) {
 
 export function createWorld(seed = 1) {
   const cells = new Uint8Array(S * H * S);
-  const heights = new Int16Array(S * S);
   const dirty = new Set();
-  const state = { seed, heights, trees: [], seeds: [], canopy: [], waterLevel: SEA, bloomCount: 0, lake: { x: S / 2, z: S / 2, radius: 10 } };
+  const state = { seed, trees: [], seeds: [], canopy: [], waterLevel: SEA, bloomCount: 0, lake: { x: S / 2, z: S / 2, radius: 10 } };
 
   const index = (x, y, z) => (y * S + z) * S + x;
   const inside = (x, y, z) => x >= 0 && x < S && y >= 0 && y < H && z >= 0 && z < S;
 
   function get(x, y, z) {
     return inside(x, y, z) ? cells[index(x, y, z)] : AIR;
-  }
-
-  function isOpaque(id) {
-    return id !== AIR && id !== WATER;
   }
 
   /** True for blocks that stop the player; the four edges of the island are walled off. */
@@ -148,7 +143,6 @@ export function createWorld(seed = 1) {
         const hills = fbm(x * 0.03, z * 0.03, seed) * 18 + fbm(x * 0.085, z * 0.085, seed + 3) * 6;
         let h = Math.round(SEA - 8 + island * (11 + hills * island));
         h = Math.max(2, Math.min(H - 13, h));
-        heights[z * S + x] = h;
 
         for (let y = FLOOR; y <= h; y += 1) {
           let id;
@@ -339,12 +333,16 @@ export function createWorld(seed = 1) {
     return grown;
   }
 
-  /** Every frost block thaws back into water. */
+  /** Spring and summer: every frost block melts back into water. */
   function thaw() {
-    let changed = 0;
-    for (let i = 0; i < cells.length; i += 1) if (cells[i] === RIME) cells[i] = WATER;
-    for (let z = 0; z < S; z += 1) for (let x = 0; x < S; x += 1) dirty.add(`${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`);
-    return changed;
+    let melted = false;
+    for (let i = 0; i < cells.length; i += 1) {
+      if (cells[i] !== RIME) continue;
+      cells[i] = WATER;
+      melted = true;
+    }
+    if (!melted) return;
+    for (let cz = 0; cz < S / CHUNK; cz += 1) for (let cx = 0; cx < S / CHUNK; cx += 1) dirty.add(`${cx},${cz}`);
   }
 
   /** Winter: the top block of every water column freezes into a frost block you can walk on. */
@@ -394,7 +392,6 @@ export function createWorld(seed = 1) {
         }
       }
     }
-    return state.canopy.length;
   }
 
   /** Autumn: a hanging leaf lets go and lands on the ground as a drift block to collect. */
@@ -425,21 +422,14 @@ export function createWorld(seed = 1) {
 
   return {
     state,
-    width: S,
-    height: H,
-    sea: SEA,
     get,
-    set,
-    put,
     dig,
     place,
     heightAt,
     isWater,
     solidAt,
-    isOpaque,
     spawnPoint,
     reset,
-    generate,
     takeDirty,
     growBlooms,
     thaw,

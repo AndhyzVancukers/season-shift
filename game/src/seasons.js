@@ -4,31 +4,25 @@
 
 import { SEASONS, WORLD } from './config.js';
 
-export function nextSeasonIndex(index) {
-  return (index + 1) % SEASONS.length;
-}
-
 export function createSeasonClocks() {
-  return { grow: 1.5, leaf: 1.2, thawed: 0 };
+  return { grow: 1.5, leaf: 1.2 };
 }
 
-/** Run the change a season arrives with; returns how many blocks it rewrote. */
+/** Run the change a season arrives with. */
 export function applySeason(world, random, index) {
-  const season = SEASONS[index];
-  let changed = 0;
-  if (season.id === 'spring') {
-    changed += world.thaw();
-    changed += world.growBlooms(random, 160);
-  } else if (season.id === 'summer') {
-    changed += world.thaw();
-    changed += world.flood(WORLD.sea + 2);
-  } else if (season.id === 'autumn') {
+  const id = SEASONS[index].id;
+  if (id === 'spring') {
+    world.thaw();
+    world.growBlooms(random, 160);
+  } else if (id === 'summer') {
+    world.thaw();
+    world.flood(WORLD.sea + 2);
+  } else if (id === 'autumn') {
     world.waterLevel = WORLD.sea;
     world.listLeaves();
-  } else if (season.id === 'winter') {
-    changed += world.freeze();
+  } else {
+    world.freeze();
   }
-  return changed;
 }
 
 /** The slow changes a season keeps making while it lasts. */

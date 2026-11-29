@@ -3,7 +3,7 @@
 // reads as cubes without any texture. Water is built separately so it can be drawn translucent.
 
 import * as THREE from '../vendor/three.module.min.js';
-import { AIR, WATER, WORLD, blockColor } from './config.js';
+import { AIR, WATER, WORLD, blockColor, hexRgb } from './config.js';
 
 const CHUNK = WORLD.chunk;
 
@@ -16,18 +16,6 @@ const FACES = [
   { name: 'side', nx: 0, ny: 0, nz: 1, shade: 0.74, corners: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]] },
   { name: 'side', nx: 0, ny: 0, nz: -1, shade: 0.74, corners: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]] },
 ];
-
-const rgbCache = new Map();
-
-function rgbOf(hex) {
-  let value = rgbCache.get(hex);
-  if (!value) {
-    const n = Number.parseInt(hex.slice(1), 16);
-    value = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
-    rgbCache.set(hex, value);
-  }
-  return value;
-}
 
 /** A stable per-block wobble in brightness, so a flat wall of loam still looks like blocks. */
 function jitter(x, y, z) {
@@ -67,8 +55,7 @@ export function buildChunkGeometry(world, cx, cz, season) {
           target.index.push(start, start + 1, start + 2, start, start + 2, start + 3);
 
           if (!isWater) {
-            const hex = blockColor(id, face.name, season);
-            const [r, g, b] = rgbOf(hex);
+            const [r, g, b] = hexRgb(blockColor(id, face.name, season));
             const shade = face.shade * light;
             for (let v = 0; v < 4; v += 1) target.color.push(r * shade, g * shade, b * shade);
           }

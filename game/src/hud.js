@@ -5,7 +5,7 @@ import { BLOCKS, HOTBAR, PLAYER, SEASON_SECONDS, SEASONS } from './config.js';
 
 const BADGES = { spring: 'Sp', summer: 'Su', autumn: 'Au', winter: 'Wi' };
 
-export function formatClock(seconds) {
+function formatClock(seconds) {
   const whole = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
@@ -74,7 +74,7 @@ export function createHud() {
 
     nodes.score.textContent = String(run.score);
     nodes.cycle.textContent = `Cycle ${run.cycle}`;
-    const health = Math.max(0, Math.min(1, run.health / run.maxHealth));
+    const health = Math.max(0, Math.min(1, run.health / PLAYER.health));
     nodes.healthFill.style.width = `${health * 100}%`;
     nodes.healthFill.classList.toggle('low', health < 0.35);
 
@@ -121,14 +121,9 @@ export function createHud() {
     nodes.pause.hidden = true;
   }
 
-  function hideDead() {
-    nodes.dead.hidden = true;
-    nodes.hud.hidden = false;
-  }
-
   function setPaused(paused) {
     nodes.pause.hidden = !paused;
   }
 
-  return { update, showTitle, showPlay, showDead, hideDead, setPaused, nodes };
+  return { update, showTitle, showPlay, showDead, setPaused };
 }

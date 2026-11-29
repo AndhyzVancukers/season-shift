@@ -6,7 +6,7 @@ import { BLOCKS, HOTBAR, PLAYER, SEASON_SECONDS, SEASONS, STARTING_BLOCKS } from
 import { createWorld, makeRandom } from './world.js';
 import { createPlayer } from './player.js';
 import { raycastVoxel } from './raycast.js';
-import { applySeason, createSeasonClocks, nextSeasonIndex, tickSeason } from './seasons.js';
+import { applySeason, createSeasonClocks, tickSeason } from './seasons.js';
 
 export const MODE_TITLE = 'title';
 export const MODE_PLAY = 'play';
@@ -21,13 +21,11 @@ export function createGame(seed) {
 
   const run = {
     mode: MODE_TITLE,
-    seed,
     seasonIndex: 0,
     clock: SEASON_SECONDS,
     cycle: 1,
     score: 0,
     health: PLAYER.health,
-    maxHealth: PLAYER.health,
     breath: PLAYER.breath,
     selected: 0,
     inventory: { ...STARTING_BLOCKS },
@@ -36,7 +34,6 @@ export function createGame(seed) {
     mineProgress: 0,
     mined: 0,
     placed: 0,
-    elapsed: 0,
     cause: '',
     message: '',
     messageTimer: 0,
@@ -62,7 +59,6 @@ export function createGame(seed) {
     run.clock = SEASON_SECONDS;
     run.cycle = 1;
     run.score = 0;
-    run.maxHealth = PLAYER.health;
     run.health = PLAYER.health;
     run.breath = PLAYER.breath;
     run.selected = 0;
@@ -72,13 +68,11 @@ export function createGame(seed) {
     run.mineProgress = 0;
     run.mined = 0;
     run.placed = 0;
-    run.elapsed = 0;
     run.cause = '';
     run.message = '';
     run.messageTimer = 0;
     run.placeCooldown = 0;
-    clocks.grow = 1.5;
-    clocks.leaf = 1.2;
+    Object.assign(clocks, createSeasonClocks());
     applySeason(world, random, 0);
     run.seasonChanged = true;
     player.teleport({ ...world.spawnPoint(), yaw: -Math.PI * 0.25, pitch: -0.08 });
@@ -92,8 +86,7 @@ export function createGame(seed) {
   }
 
   function restart(newSeed = (Math.random() * 2 ** 31) | 0) {
-    run.seed = newSeed >>> 0;
-    world.reset(run.seed);
+    world.reset(newSeed >>> 0);
     resetRun();
     run.mode = MODE_PLAY;
     emit({ type: 'start' });
@@ -104,7 +97,7 @@ export function createGame(seed) {
   }
 
   function advanceSeason() {
-    run.seasonIndex = nextSeasonIndex(run.seasonIndex);
+    run.seasonIndex = (run.seasonIndex + 1) % SEASONS.length;
     if (run.seasonIndex === 0) run.cycle += 1;
     run.clock = SEASON_SECONDS;
     applySeason(world, random, run.seasonIndex);
@@ -155,7 +148,6 @@ export function createGame(seed) {
   /** One fixed step of play. */
   function update(dt, controls) {
     if (run.mode !== MODE_PLAY) return;
-    run.elapsed += dt;
     if (run.messageTimer > 0) {
       run.messageTimer -= dt;
       if (run.messageTimer <= 0) run.message = '';
@@ -171,7 +163,7 @@ export function createGame(seed) {
       else if (run.breath < 2.5 && Math.random() < 0.02) emit({ type: 'gasp' });
     } else {
       run.breath = Math.min(PLAYER.breath, run.breath + dt * 2);
-      if (SEASONS[run.seasonIndex].id === 'spring') run.health = Math.min(run.maxHealth, run.health + dt * 1.6);
+      if (SEASONS[run.seasonIndex].id === 'spring') run.health = Math.min(PLAYER.health, run.health + dt * 1.6);
     }
 
     run.clock -= dt;

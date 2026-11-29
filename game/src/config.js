@@ -118,3 +118,16 @@ export function blockColor(id, face, season) {
   const value = face === 'top' ? block.top : block.side;
   return typeof value === 'string' ? value : value[season];
 }
+
+const rgbCache = new Map();
+
+/** A palette colour as 0–1 components, cached: the mesher asks for the same handful of hex strings. */
+export function hexRgb(hex) {
+  let value = rgbCache.get(hex);
+  if (!value) {
+    const n = Number.parseInt(hex.slice(1), 16);
+    value = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    rgbCache.set(hex, value);
+  }
+  return value;
+}
